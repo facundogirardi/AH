@@ -437,7 +437,26 @@ helm uninstall community-operator -n mongodb-operator
   falla repetidamente, Kubernetes lo mata y crea uno nuevo). Son la pieza que conecta los
   health-checks de la app con las decisiones de alta disponibilidad del cluster.
 
+## Flujo de trabajo con Git
+
+- `main` es la rama estable: siempre compila y pasa los tests.
+- Cada cambio se hace en una rama corta que sale de `main`, con un prefijo según el tipo: `feat/`, `fix/`, `docs/` o `chore/`.
+- Los commits son chicos y describen qué cambia y por qué (por ejemplo, `fix: redondeo de importes negativos`).
+- Se abre un Pull Request contra `main`. GitHub Actions corre los tests de la API con `pytest`. Se mergea solo con el CI en verde.
+
+```bash
+git switch main && git pull
+git switch -c feat/mi-cambio
+# cambios + tests; antes de subir, lo mismo que corre el CI:
+pip install -r requirements-dev.txt
+python -m pytest -q
+git add -A && git commit -m "feat: descripción del cambio"
+git push -u origin feat/mi-cambio
+gh pr create --fill
+```
+
 <!-- portfolio:start -->
+
 ---
 
 ### Más proyectos
